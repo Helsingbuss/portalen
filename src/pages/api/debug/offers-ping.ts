@@ -1,12 +1,11 @@
-// src/pages/api/debug/offers-ping.ts
+// HB-PROD-07C4B-FIX2A: legacy offer endpoint retired. No database or mail access.
 import type { NextApiRequest, NextApiResponse } from "next";
-import supabase from "@/lib/supabaseAdmin";
-export const config = { runtime: "nodejs" };
-export default async function handler(_req: NextApiRequest, res: NextApiResponse) {
-  const sel = await supabase.from("offers").select("id").limit(1);
-  res.status(200).json({
-    ok: !sel.error,
-    error: sel.error?.message || null,
-    rowsSeen: Array.isArray(sel.data) ? sel.data.length : null,
-  });
+
+export default function handler(_req: NextApiRequest, res: NextApiResponse) {
+  res.setHeader("Cache-Control", "private, no-store, max-age=0");
+  res.setHeader("Referrer-Policy", "no-referrer");
+  res.setHeader("X-Robots-Tag", "noindex, nofollow");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-HB-Legacy-Offer-Retired", "1");
+  return res.status(410).json({ ok: false, code: "legacy_offer_retired", message: "Kontakta Helsingbuss för hjälp med din offert." });
 }

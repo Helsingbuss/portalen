@@ -1,83 +1,33 @@
-// src/pages/offert/preview.tsx
+// HB-PROD-07C4B-FIX2A: legacy offer page retired. No database or mail access.
 import Head from "next/head";
-import { useRouter } from "next/router";
+import type { GetServerSideProps } from "next";
 
-// Ta in dina visningskomponenter
-import OfferInkommen from "@/components/offers/OfferInkommen";
-import OfferBesvarad from "@/components/offers/OfferBesvarad";
-import OfferGodkand from "@/components/offers/OfferGodkand";
-import OfferMakulerad from "@/components/offers/OfferMakulerad";
-
-const baseOffer = {
-  id: "preview-id",
-  offer_number: "HB25PREVIEW",
-  status: "inkommen",
-  offer_date: "2025-10-31",
-
-  // referenser/kund
-  customer_reference: "Kundens referens",
-  internal_reference: "Vår referens",
-  contact_person: "Namn Efternamn",
-  customer_address: "Gatan 1, 254 45 Helsingborg",
-  contact_phone: "+46 (0)10-405 38 38",
-  contact_email: "info@helsingbuss.se",
-
-  // resa (ut)
-  trip_type: "sverige",               // "sverige" | "utrikes"
-  passengers: 15,
-  departure_place: "Kristianstad",
-  destination: "Malmö C",
-  departure_date: "2025-10-31",
-  departure_time: "10:00",
-  notes: "Ingen information.",
-
-  // retur (läggs på dynamiskt i komponenten nedan)
-  return_departure: null,
-  return_destination: null,
-  return_date: null,
-  return_time: null,
-
-  // ev. nytt fält
-  customer_number: "K10023",
+export const getServerSideProps: GetServerSideProps = async ({ res }) => {
+  res.statusCode = 410;
+  res.setHeader("Cache-Control", "private, no-store, max-age=0");
+  res.setHeader("Referrer-Policy", "no-referrer");
+  res.setHeader("X-Robots-Tag", "noindex, nofollow");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-HB-Legacy-Offer-Retired", "1");
+  return { props: {} };
 };
 
-export default function OffertPreview() {
-  const { query } = useRouter();
-
-  // Query params:
-  // ?status=inkommen|besvarad|godkand|makulerad
-  // &round=1 (visa tur & retur)
-  // &utrikes=1 (ändra rubrik till "utomlands")
-  const status = String(query.status || "inkommen").toLowerCase();
-  const roundTrip = query.round === "1";
-  const utrikes = query.utrikes === "1";
-
-  const offer = {
-    ...baseOffer,
-    status,
-    trip_type: utrikes ? "utrikes" : "sverige",
-    ...(roundTrip
-      ? {
-          return_departure: baseOffer.destination,
-          return_destination: baseOffer.departure_place,
-          return_date: baseOffer.departure_date,
-          return_time: "19:00",
-        }
-      : {}),
-  };
-
-  const title = `Förhandsvisning – ${status}`;
-
-  // Välj komponent som i riktiga sidan
-  let View: any = OfferInkommen;
-  if (status === "besvarad") View = OfferBesvarad;
-  else if (status === "godkand" || status === "godkänd") View = OfferGodkand;
-  else if (status === "makulerad") View = OfferMakulerad;
-
+export default function LegacyOfferRetired() {
   return (
     <>
-      <Head><title>{title}</title></Head>
-      <View offer={offer} />
+      <Head>
+        <title>Din offert | Helsingbuss</title>
+        <meta name="robots" content="noindex, nofollow" />
+        <meta name="referrer" content="no-referrer" />
+      </Head>
+      <main className="min-h-screen flex items-center justify-center bg-[#f5f4f0] p-6">
+        <section className="w-full max-w-lg rounded-2xl border bg-white p-8 text-center shadow">
+          <h1 className="text-2xl font-semibold text-[#194C66]">Din offert hos Helsingbuss</h1>
+          <p className="mt-4 text-gray-700">Den tidigare digitala offertvyn är inte längre tillgänglig. Kontakta oss så hjälper vi dig med din offert eller bokning.</p>
+          <p className="mt-4 text-gray-700">Detta meddelande innebär inte att din offert eller bokning har ändrats.</p>
+          <a className="mt-6 inline-block font-semibold text-[#194C66] underline" href="mailto:offert@helsingbuss.se">Kontakta Helsingbuss</a>
+        </section>
+      </main>
     </>
   );
 }
